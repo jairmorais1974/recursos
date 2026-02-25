@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
-import { ArrowLeft, Wallet, Gavel, FileText, CheckCircle2, AlertCircle, ShoppingCart, BrainCircuit } from "lucide-react"
+import { ArrowLeft, Wallet, Gavel, FileText, CheckCircle2, AlertCircle, ShoppingCart, BrainCircuit, Eye } from "lucide-react"
 import Link from "next/link"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
@@ -121,6 +121,7 @@ export default function SourceDetailPage({ params }: { params: { id: string } })
                     <TableHead>Número PAE</TableHead>
                     <TableHead>Descrição</TableHead>
                     <TableHead className="text-center">Itens</TableHead>
+                    <TableHead className="text-center">Ações</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -130,6 +131,13 @@ export default function SourceDetailPage({ params }: { params: { id: string } })
                       <TableCell className="text-xs text-muted-foreground font-medium">{proc.description}</TableCell>
                       <TableCell className="text-center">
                         <Badge variant="secondary">{proc.itemCount}</Badge>
+                      </TableCell>
+                      <TableCell className="text-center">
+                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" asChild>
+                          <Link href={`/processos/${proc.id}`}>
+                            <Eye className="h-4 w-4 text-primary" />
+                          </Link>
+                        </Button>
                       </TableCell>
                     </TableRow>
                   ))}

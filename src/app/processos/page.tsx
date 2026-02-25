@@ -1,9 +1,10 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Search, Plus, FileText, Link as LinkIcon } from "lucide-react"
+import { Search, Plus, FileText, Eye } from "lucide-react"
 import { mockProcesses, mockSources } from "@/app/lib/mock-data"
 import { Input } from "@/components/ui/input"
+import Link from "next/link"
 
 export default function ProcessosPage() {
   return (
@@ -31,7 +32,7 @@ export default function ProcessosPage() {
                 <TableHead className="font-bold">Número PAE</TableHead>
                 <TableHead className="font-bold">Fonte Vinculada</TableHead>
                 <TableHead className="font-bold">Objeto / Descrição</TableHead>
-                <TableHead className="font-bold text-center">Itens</TableHead>
+                <TableHead className="text-center font-bold">Itens</TableHead>
                 <TableHead className="text-center font-bold">Ações</TableHead>
               </TableRow>
             </TableHeader>
@@ -59,8 +60,10 @@ export default function ProcessosPage() {
                       <Badge variant="secondary" className="font-bold">{proc.itemCount} Itens</Badge>
                     </TableCell>
                     <TableCell className="text-center">
-                      <Button variant="ghost" size="sm" className="rounded-lg gap-1 text-xs">
-                        <LinkIcon className="h-3 w-3" /> Detalhes
+                      <Button variant="ghost" size="sm" className="rounded-lg gap-1 text-xs text-primary" asChild>
+                        <Link href={`/processos/${proc.id}`}>
+                          <Eye className="h-3 w-3" /> Detalhes
+                        </Link>
                       </Button>
                     </TableCell>
                   </TableRow>

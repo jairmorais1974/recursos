@@ -7,10 +7,10 @@ export const mockSources: ResourceSource[] = [
     type: 'Convênio',
     allocatedAmount: 1000000,
     estimatedValue: 962518,
-    homologatedValue: 771536.75,
+    homologatedValue: 783386.75,
     unpurchasedItemsValue: 145000,
     savings: 74576.50,
-    balance: 228463.25,
+    balance: 216613.25,
     processesCount: 2
   },
   {
@@ -52,21 +52,21 @@ export const mockAuctions: Auction[] = [
     estimatedValue: 450000,
     homologatedValue: 380000,
     status: 'Homologado',
-    contractsCount: 1
+    contractsCount: 2
   },
   {
     id: 'preg-2',
     processId: 'pae-2',
     auctionNumber: 'PE 90001/2026',
-    estimatedValue: 512518,
-    homologatedValue: 391536.75,
+    estimatedValue: 535000,
+    homologatedValue: 403386.75,
     status: 'Homologado',
-    contractsCount: 1
+    contractsCount: 3
   }
 ];
 
 export const mockItems: PurchaseItem[] = [
-  // Itens do Processo 2026/457845
+  // Itens do Processo 2026/457845 (PE 90018/2026)
   { 
     id: 'item-1', 
     processId: 'pae-1', 
@@ -117,7 +117,7 @@ export const mockItems: PurchaseItem[] = [
     homologatedUnitValue: 4580.00,
     homologatedTotalValue: 251900.00,
     supplier: 'Empresa Max',
-    contractNumber: 'CA 09/2026',
+    contractNumber: 'CA 10/2026',
     paymentMade: false,
     status: 'Homologado'
   },
@@ -139,7 +139,7 @@ export const mockItems: PurchaseItem[] = [
     paymentMade: false,
     status: 'Homologado'
   },
-  // Itens do Processo 2026/7412584
+  // Itens do Processo 2026/7412584 (PE 90001/2026)
   { 
     id: 'item-5', 
     processId: 'pae-2', 
@@ -169,6 +169,42 @@ export const mockItems: PurchaseItem[] = [
     homologatedTotalValue: 12400.00,
     supplier: 'Empresa Mitocondria',
     contractNumber: 'CA 12/2026',
+    paymentMade: false,
+    status: 'Homologado'
+  },
+  { 
+    id: 'item-7', 
+    processId: 'pae-2', 
+    itemNumber: 3, 
+    description: 'Mesa de escritório em L', 
+    quantity: 10, 
+    budgetUnitValue: 850.00, 
+    budgetTotalValue: 8500.00, 
+    estimatedUnitValue: 800.00, 
+    estimatedTotalValue: 8000.00,
+    auctionNumber: 'PE 90001/2026',
+    homologatedUnitValue: 750.00,
+    homologatedTotalValue: 7500.00,
+    supplier: 'Móveis Brasil',
+    contractNumber: 'CA 13/2026',
+    paymentMade: false,
+    status: 'Homologado'
+  },
+  { 
+    id: 'item-8', 
+    processId: 'pae-2', 
+    itemNumber: 4, 
+    description: 'Cadeira Ergonômica', 
+    quantity: 15, 
+    budgetUnitValue: 1000.00, 
+    budgetTotalValue: 15000.00, 
+    estimatedUnitValue: 950.00, 
+    estimatedTotalValue: 14250.00,
+    auctionNumber: 'PE 90001/2026',
+    homologatedUnitValue: 790.00,
+    homologatedTotalValue: 11850.00, // Valor solicitado pelo usuário
+    supplier: 'Móveis Brasil',
+    contractNumber: 'CA 14/2026',
     paymentMade: false,
     status: 'Homologado'
   }

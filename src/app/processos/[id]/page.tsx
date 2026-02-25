@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -20,7 +21,8 @@ import {
   Package,
   CheckCircle2,
   XCircle,
-  CreditCard
+  CreditCard,
+  DollarSign
 } from "lucide-react"
 import Link from "next/link"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -159,11 +161,9 @@ export default function ProcessDetailPage({ params }: { params: { id: string } }
                       <TableHead className="font-bold w-[60px] text-center">Item</TableHead>
                       <TableHead className="font-bold min-w-[200px]">Descrição</TableHead>
                       <TableHead className="font-bold text-center">Qtd</TableHead>
-                      <TableHead className="font-bold text-right">Vl. Solic. Und</TableHead>
-                      <TableHead className="font-bold text-right">Vl. Est. Und</TableHead>
+                      <TableHead className="font-bold text-right text-primary">Vl. Disponibilizado</TableHead>
                       <TableHead className="font-bold text-right">Vl. Est. Total</TableHead>
                       <TableHead className="font-bold">Pregão</TableHead>
-                      <TableHead className="font-bold text-right">Vl. Hom. Und</TableHead>
                       <TableHead className="font-bold text-right">Vl. Hom. Total</TableHead>
                       <TableHead className="font-bold">Fornecedor</TableHead>
                       <TableHead className="font-bold">Contrato</TableHead>
@@ -176,12 +176,10 @@ export default function ProcessDetailPage({ params }: { params: { id: string } }
                         <TableCell className="text-center font-bold text-muted-foreground">{item.itemNumber}</TableCell>
                         <TableCell className="font-medium whitespace-normal min-w-[200px]">{item.description}</TableCell>
                         <TableCell className="text-center font-semibold">{item.quantity}</TableCell>
-                        <TableCell className="text-right text-muted-foreground">{formattedCurrency(item.budgetUnitValue)}</TableCell>
-                        <TableCell className="text-right font-medium">{formattedCurrency(item.estimatedUnitValue)}</TableCell>
-                        <TableCell className="text-right font-bold">{formattedCurrency(item.estimatedTotalValue)}</TableCell>
+                        <TableCell className="text-right font-bold text-primary">{formattedCurrency(item.budgetTotalValue)}</TableCell>
+                        <TableCell className="text-right font-medium">{formattedCurrency(item.estimatedTotalValue)}</TableCell>
                         <TableCell className="font-medium">{item.auctionNumber || "-"}</TableCell>
-                        <TableCell className="text-right text-primary">{formattedCurrency(item.homologatedUnitValue)}</TableCell>
-                        <TableCell className="text-right font-bold text-primary">{formattedCurrency(item.homologatedTotalValue)}</TableCell>
+                        <TableCell className="text-right font-bold text-emerald-600">{formattedCurrency(item.homologatedTotalValue)}</TableCell>
                         <TableCell className="max-w-[120px] truncate">{item.supplier || "-"}</TableCell>
                         <TableCell className="font-mono text-[10px]">{item.contractNumber || "-"}</TableCell>
                         <TableCell className="text-center">
@@ -214,8 +212,12 @@ export default function ProcessDetailPage({ params }: { params: { id: string } }
                 <span className="font-bold">{items.length}</span>
               </div>
               <div className="flex justify-between items-center text-sm border-b pb-2">
+                <span className="text-muted-foreground font-medium">Disponibilizado</span>
+                <span className="font-bold text-primary">{formattedCurrency(items.reduce((acc, i) => acc + i.budgetTotalValue, 0))}</span>
+              </div>
+              <div className="flex justify-between items-center text-sm border-b pb-2">
                 <span className="text-muted-foreground font-medium">Estimado Total</span>
-                <span className="font-bold text-primary">{formattedCurrency(items.reduce((acc, i) => acc + i.estimatedTotalValue, 0))}</span>
+                <span className="font-bold">{formattedCurrency(items.reduce((acc, i) => acc + i.estimatedTotalValue, 0))}</span>
               </div>
               <div className="flex justify-between items-center text-sm border-b pb-2">
                 <span className="text-muted-foreground font-medium">Homologado</span>

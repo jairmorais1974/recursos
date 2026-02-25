@@ -41,9 +41,19 @@ export interface Contract {
 
 export interface PurchaseItem {
   id: string;
-  auctionId: string;
+  processId: string;
+  itemNumber: number;
   description: string;
-  estimatedPrice: number;
-  homologatedPrice: number;
-  status: 'Homologado' | 'Não Comprado';
+  quantity: number;
+  budgetUnitValue: number;
+  budgetTotalValue: number;
+  estimatedUnitValue: number;
+  estimatedTotalValue: number;
+  auctionNumber?: string;
+  homologatedUnitValue?: number;
+  homologatedTotalValue?: number;
+  supplier?: string;
+  contractNumber?: string;
+  paymentMade: boolean;
+  status: 'Homologado' | 'Não Comprado' | 'Em Andamento';
 }

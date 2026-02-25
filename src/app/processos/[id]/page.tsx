@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { mockProcesses, mockSources, mockAuctions } from "@/app/lib/mock-data"
+import { mockProcesses, mockSources, mockAuctions, mockItems } from "@/app/lib/mock-data"
 import { notFound, useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -16,22 +16,29 @@ import {
   Gavel, 
   Layers, 
   History,
-  AlertCircle
+  AlertCircle,
+  Package,
+  CheckCircle2,
+  XCircle,
+  CreditCard
 } from "lucide-react"
 import Link from "next/link"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useToast } from "@/hooks/use-toast"
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 
 export default function ProcessDetailPage({ params }: { params: { id: string } }) {
   const router = useRouter()
   const { toast } = useToast()
-  const processId = React.use(params as any).id
+  const unwrappedParams = React.use(params as any) as { id: string }
+  const processId = unwrappedParams.id
   
   const initialProcess = mockProcesses.find(p => p.id === processId)
   if (!initialProcess) notFound()
 
   const source = mockSources.find(s => s.id === initialProcess.sourceId)
   const auctions = mockAuctions.filter(a => a.processId === initialProcess.id)
+  const items = mockItems.filter(i => i.processId === initialProcess.id)
   
   const [isEditing, setIsEditing] = React.useState(false)
   const [formData, setFormData] = React.useState({
@@ -40,7 +47,6 @@ export default function ProcessDetailPage({ params }: { params: { id: string } }
   })
 
   const handleSave = () => {
-    // Simulando persistência
     setIsEditing(false)
     toast({
       title: "Processo Atualizado",
@@ -48,10 +54,13 @@ export default function ProcessDetailPage({ params }: { params: { id: string } }
     })
   }
 
-  const formattedCurrency = (val: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val)
+  const formattedCurrency = (val: number | undefined) => {
+    if (val === undefined || val === 0) return "-"
+    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val)
+  }
 
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-left-4 duration-500 max-w-6xl mx-auto">
+    <div className="space-y-8 animate-in fade-in slide-in-from-left-4 duration-500 max-w-full mx-auto">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="icon" className="rounded-full h-10 w-10 bg-white border shadow-sm" onClick={() => router.back()}>
@@ -63,10 +72,10 @@ export default function ProcessDetailPage({ params }: { params: { id: string } }
                 {isEditing ? "Editando Processo" : `PAE ${initialProcess.paeNumber}`}
               </h1>
               <Badge variant="secondary" className="font-bold">
-                {initialProcess.itemCount} Itens
+                {items.length} Itens no TR
               </Badge>
             </div>
-            <p className="text-muted-foreground">Gestão detalhada do processo administrativo e seus reflexos.</p>
+            <p className="text-muted-foreground">Gestão detalhada do processo administrativo, itens e execução financeira.</p>
           </div>
         </div>
 
@@ -86,8 +95,8 @@ export default function ProcessDetailPage({ params }: { params: { id: string } }
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 space-y-6">
+      <div className="grid gap-6 lg:grid-cols-4">
+        <div className="lg:col-span-3 space-y-6">
           <Card className="border-none shadow-sm bg-white overflow-hidden">
             <CardHeader className="bg-primary/5 border-b">
               <div className="flex items-center gap-2 text-primary">
@@ -124,7 +133,7 @@ export default function ProcessDetailPage({ params }: { params: { id: string } }
                   <Textarea 
                     value={formData.description}
                     onChange={(e) => setFormData({...formData, description: e.target.value})}
-                    className="rounded-xl min-h-[120px]"
+                    className="rounded-xl min-h-[100px]"
                   />
                 ) : (
                   <p className="text-sm text-foreground/80 leading-relaxed bg-muted/30 p-4 rounded-xl border italic">
@@ -137,43 +146,57 @@ export default function ProcessDetailPage({ params }: { params: { id: string } }
 
           <Card className="border-none shadow-sm bg-white overflow-hidden">
             <CardHeader className="border-b">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Gavel className="h-5 w-5 text-primary" />
-                  <CardTitle className="text-lg">Pregões Vinculados</CardTitle>
-                </div>
-                <Button size="sm" variant="outline" className="rounded-xl">Novo Pregão</Button>
+              <div className="flex items-center gap-2">
+                <Package className="h-5 w-5 text-primary" />
+                <CardTitle className="text-lg">Itens do Termo de Referência (TR)</CardTitle>
               </div>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
-                <TableHeader className="bg-muted/30">
-                  <TableRow>
-                    <TableHead className="font-bold">Número</TableHead>
-                    <TableHead className="font-bold text-right">Estimado</TableHead>
-                    <TableHead className="font-bold text-right">Homologado</TableHead>
-                    <TableHead className="font-bold text-center">Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {auctions.length > 0 ? auctions.map((auc) => (
-                    <TableRow key={auc.id}>
-                      <TableCell className="font-bold">{auc.auctionNumber}</TableCell>
-                      <TableCell className="text-right text-xs">{formattedCurrency(auc.estimatedValue)}</TableCell>
-                      <TableCell className="text-right text-xs font-bold text-primary">{formattedCurrency(auc.homologatedValue)}</TableCell>
-                      <TableCell className="text-center">
-                        <Badge className="bg-emerald-500">{auc.status}</Badge>
-                      </TableCell>
-                    </TableRow>
-                  )) : (
+              <ScrollArea className="w-full whitespace-nowrap">
+                <Table>
+                  <TableHeader className="bg-muted/30">
                     <TableRow>
-                      <TableCell colSpan={4} className="text-center py-8 text-muted-foreground italic">
-                        Nenhum pregão gerado para este processo ainda.
-                      </TableCell>
+                      <TableHead className="font-bold w-[60px] text-center">Item</TableHead>
+                      <TableHead className="font-bold min-w-[200px]">Descrição</TableHead>
+                      <TableHead className="font-bold text-center">Qtd</TableHead>
+                      <TableHead className="font-bold text-right">Vl. Solic. Und</TableHead>
+                      <TableHead className="font-bold text-right">Vl. Est. Und</TableHead>
+                      <TableHead className="font-bold text-right">Vl. Est. Total</TableHead>
+                      <TableHead className="font-bold">Pregão</TableHead>
+                      <TableHead className="font-bold text-right">Vl. Hom. Und</TableHead>
+                      <TableHead className="font-bold text-right">Vl. Hom. Total</TableHead>
+                      <TableHead className="font-bold">Fornecedor</TableHead>
+                      <TableHead className="font-bold">Contrato</TableHead>
+                      <TableHead className="font-bold text-center">Pago</TableHead>
                     </TableRow>
-                  )}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {items.map((item) => (
+                      <TableRow key={item.id} className="text-xs">
+                        <TableCell className="text-center font-bold text-muted-foreground">{item.itemNumber}</TableCell>
+                        <TableCell className="font-medium whitespace-normal min-w-[200px]">{item.description}</TableCell>
+                        <TableCell className="text-center font-semibold">{item.quantity}</TableCell>
+                        <TableCell className="text-right text-muted-foreground">{formattedCurrency(item.budgetUnitValue)}</TableCell>
+                        <TableCell className="text-right font-medium">{formattedCurrency(item.estimatedUnitValue)}</TableCell>
+                        <TableCell className="text-right font-bold">{formattedCurrency(item.estimatedTotalValue)}</TableCell>
+                        <TableCell className="font-medium">{item.auctionNumber || "-"}</TableCell>
+                        <TableCell className="text-right text-primary">{formattedCurrency(item.homologatedUnitValue)}</TableCell>
+                        <TableCell className="text-right font-bold text-primary">{formattedCurrency(item.homologatedTotalValue)}</TableCell>
+                        <TableCell className="max-w-[120px] truncate">{item.supplier || "-"}</TableCell>
+                        <TableCell className="font-mono text-[10px]">{item.contractNumber || "-"}</TableCell>
+                        <TableCell className="text-center">
+                          {item.paymentMade ? (
+                            <CheckCircle2 className="h-4 w-4 text-emerald-500 mx-auto" />
+                          ) : (
+                            <XCircle className="h-4 w-4 text-muted-foreground/30 mx-auto" />
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+                <ScrollBar orientation="horizontal" />
+              </ScrollArea>
             </CardContent>
           </Card>
         </div>
@@ -182,35 +205,75 @@ export default function ProcessDetailPage({ params }: { params: { id: string } }
           <Card className="border-none shadow-sm bg-white">
             <CardHeader>
               <CardTitle className="text-lg font-headline flex items-center gap-2">
-                <Layers className="h-5 w-5 text-primary" /> Resumo do PAE
+                <Layers className="h-5 w-5 text-primary" /> Resumo Financeiro
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex justify-between items-center text-sm border-b pb-2">
-                <span className="text-muted-foreground font-medium">Total de Itens</span>
-                <span className="font-bold">{initialProcess.itemCount}</span>
+                <span className="text-muted-foreground font-medium">Itens Totais</span>
+                <span className="font-bold">{items.length}</span>
               </div>
               <div className="flex justify-between items-center text-sm border-b pb-2">
-                <span className="text-muted-foreground font-medium">Data de Abertura</span>
-                <span className="font-bold">12/01/2024</span>
+                <span className="text-muted-foreground font-medium">Estimado Total</span>
+                <span className="font-bold text-primary">{formattedCurrency(items.reduce((acc, i) => acc + i.estimatedTotalValue, 0))}</span>
               </div>
               <div className="flex justify-between items-center text-sm border-b pb-2">
-                <span className="text-muted-foreground font-medium">Setor Responsável</span>
-                <span className="font-bold text-xs">CPL / SEAP</span>
+                <span className="text-muted-foreground font-medium">Homologado</span>
+                <span className="font-bold text-emerald-600">{formattedCurrency(items.reduce((acc, i) => acc + (i.homologatedTotalValue || 0), 0))}</span>
               </div>
-              <div className="p-3 bg-blue-50 rounded-xl border border-blue-100 flex items-start gap-3">
+              <div className="flex justify-between items-center text-sm border-b pb-2">
+                <span className="text-muted-foreground font-medium">Economia</span>
+                <span className="font-bold text-emerald-600">
+                  {formattedCurrency(items.reduce((acc, i) => acc + (i.estimatedTotalValue - (i.homologatedTotalValue || i.estimatedTotalValue)), 0))}
+                </span>
+              </div>
+              <div className="p-3 bg-blue-50 rounded-xl border border-blue-100 flex items-start gap-3 mt-4">
                 <AlertCircle className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
                 <p className="text-[10px] text-blue-700 leading-tight">
-                  Este processo está vinculado à fonte <strong>{source?.description}</strong>. Qualquer alteração de valor impactará o saldo remanescente desta fonte.
+                  Este processo consome recursos da fonte <strong>{source?.description}</strong>.
                 </p>
               </div>
             </CardContent>
           </Card>
 
           <Card className="border-none shadow-sm bg-white">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-lg font-headline flex items-center gap-2">
+                <CreditCard className="h-5 w-5 text-primary" /> Execução
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4 pt-2">
+               <div className="space-y-2">
+                 <div className="flex justify-between text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                   <span>Itens Homologados</span>
+                   <span>{items.filter(i => i.status === 'Homologado').length} / {items.length}</span>
+                 </div>
+                 <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
+                   <div 
+                    className="h-full bg-emerald-500 transition-all" 
+                    style={{ width: `${(items.filter(i => i.status === 'Homologado').length / items.length) * 100}%` }} 
+                   />
+                 </div>
+               </div>
+               <div className="space-y-2">
+                 <div className="flex justify-between text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                   <span>Pagamentos Realizados</span>
+                   <span>{items.filter(i => i.paymentMade).length} / {items.length}</span>
+                 </div>
+                 <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
+                   <div 
+                    className="h-full bg-blue-500 transition-all" 
+                    style={{ width: `${(items.filter(i => i.paymentMade).length / items.length) * 100}%` }} 
+                   />
+                 </div>
+               </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-none shadow-sm bg-white">
             <CardHeader>
               <CardTitle className="text-lg font-headline flex items-center gap-2">
-                <History className="h-5 w-5 text-primary" /> Histórico
+                <History className="h-5 w-5 text-primary" /> Histórico PAE
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -218,12 +281,12 @@ export default function ProcessDetailPage({ params }: { params: { id: string } }
                  <div className="relative pl-8">
                    <div className="absolute left-0 top-1 h-5 w-5 rounded-full bg-primary border-4 border-white shadow-sm z-10" />
                    <p className="text-xs font-bold">Processo Criado</p>
-                   <p className="text-[10px] text-muted-foreground">12/01/2024 - Sistema PAE</p>
+                   <p className="text-[10px] text-muted-foreground">12/01/2026 - Sistema PAE</p>
                  </div>
                  <div className="relative pl-8">
-                   <div className="absolute left-0 top-1 h-5 w-5 rounded-full bg-muted border-4 border-white shadow-sm z-10" />
-                   <p className="text-xs font-bold text-muted-foreground">Encaminhado para CPL</p>
-                   <p className="text-[10px] text-muted-foreground">15/01/2024 - Protocolo</p>
+                   <div className="absolute left-0 top-1 h-5 w-5 rounded-full bg-emerald-500 border-4 border-white shadow-sm z-10" />
+                   <p className="text-xs font-bold text-emerald-600">Homologação de Itens</p>
+                   <p className="text-[10px] text-muted-foreground">05/02/2026 - CPL</p>
                  </div>
                </div>
             </CardContent>

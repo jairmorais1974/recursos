@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
-import { ArrowLeft, Wallet, Gavel, FileText, CheckCircle2, AlertCircle, ShoppingCart } from "lucide-react"
+import { ArrowLeft, Wallet, Gavel, FileText, CheckCircle2, AlertCircle, ShoppingCart, BrainCircuit } from "lucide-react"
 import Link from "next/link"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 

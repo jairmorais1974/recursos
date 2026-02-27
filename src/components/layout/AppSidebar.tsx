@@ -8,7 +8,9 @@ import {
   Gavel,
   BrainCircuit,
   Settings,
-  Database
+  Database,
+  Github,
+  ExternalLink
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -118,6 +120,24 @@ export function AppSidebar() {
               ))}
             </SidebarMenu>
           </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup className="mt-auto">
+           <SidebarGroupContent>
+             <SidebarMenu>
+               <SidebarMenuItem>
+                 <SidebarMenuButton asChild className="py-5 px-4 rounded-xl transition-all bg-muted/50 hover:bg-muted text-muted-foreground" tooltip="Ver no GitHub">
+                   <a href="https://github.com/jairmorais1974/recursos" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between gap-3 w-full">
+                     <div className="flex items-center gap-3">
+                       <Github className="h-5 w-5" />
+                       <span className="font-medium">Repositório</span>
+                     </div>
+                     <ExternalLink className="h-3 w-3 opacity-50" />
+                   </a>
+                 </SidebarMenuButton>
+               </SidebarMenuItem>
+             </SidebarMenu>
+           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="p-4 border-t border-sidebar-border">
